@@ -16,7 +16,7 @@
 ## 技術スタック
 
 - Next.js 16 (App Router)
-- Prisma + SQLite
+- Prisma + Neon (PostgreSQL)
 - Tailwind CSS v4
 - TypeScript
 
@@ -35,10 +35,13 @@ cp .env.example .env
 # .env を編集
 ```
 
-### 3. データベースセットアップ
+### 3. データベースセットアップ (Neon PostgreSQL)
 
 ```bash
-npx prisma migrate dev
+# マイグレーション実行
+npx prisma migrate deploy
+
+# 初期データ投入
 npm run seed
 ```
 
@@ -58,7 +61,7 @@ http://localhost:3000 でアクセス
 
 | 変数 | 説明 | 必須 |
 |------|------|------|
-| `DATABASE_URL` | SQLiteファイルパス | ○ |
+| `DATABASE_URL` | Neon PostgreSQL接続文字列 | ○ |
 | `JWT_SECRET` | JWT署名用シークレット | ○ |
 | `SLACK_WEBHOOK_URL` | Slack Incoming Webhook URL | |
 | `GMAIL_CLIENT_ID` | Gmail OAuth Client ID | |
@@ -94,13 +97,19 @@ Gmail API を使用するには、Google Cloud Console で OAuth 2.0 クライ�
 
 Gmail API が未設定でも「Gmailで開く（ブラウザ）」ボタンで Gmail の作成画面を開けます。
 
-## デプロイ (Vercel)
+## デプロイ (Vercel + Neon)
+
+1. Vercel にリポジトリを接続
+2. 環境変数を設定（`DATABASE_URL`, `JWT_SECRET` 等）
+3. デプロイ後にマイグレーションとシードを実行:
 
 ```bash
-npm run build
+# ローカルから Neon に対して実行
+npx prisma migrate deploy
+npm run seed
 ```
 
-Vercel にデプロイする場合は、SQLite の代わりに PostgreSQL（Supabase等）への移行を推奨します。
+ビルドコマンド: `prisma generate && next build`（package.json で設定済み）
 
 ## DBスキーマ
 
