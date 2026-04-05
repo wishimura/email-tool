@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Inquiry {
+  id                String   @id @default(uuid())
+  receivedAt        DateTime @default(now()) @map("received_at")
+  senderName        String?  @map("sender_name")
+  senderEmail       String   @map("sender_email")
+  companyName       String?  @map("company_name")
+  subject           String?
+  inquiryType       String?  @map("inquiry_type")
+  messageBody       String   @map("message_body")
+  appointmentStatus String   @default("none") @map("appointment_status")
+  status            String   @default("new")
+  note              String?
+  drafts            ReplyDraft[]
+
+  @@map("inquiries")
+}
+
+model ReplyDraft {
+  id        String   @id @default(uuid())
+  inquiryId String   @map("inquiry_id")
+  subject   String
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+  inquiry   Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+
+  @@map("reply_drafts")
+}
+
+model Setting {
+  key   String @id
+  value String
+
+  @@map("settings")
+}
+
+model ReplyTemplate {
+  id          String @id @default(uuid())
+  templateKey String @unique @map("template_key")
+  label       String
+  subject     String
+  body        String
+
+  @@map("reply_templates")
+}
