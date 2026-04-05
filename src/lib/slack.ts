@@ -1,12 +1,24 @@
+import { prisma } from "./prisma";
+
 export async function sendSlackNotification(params: {
   senderName: string | null;
   companyName: string | null;
   subject: string | null;
   inquiryUrl: string;
 }) {
-  const webhookUrl = process.env.SLACK_WEBHOOK_URL;
+  // 環境変数を優先、なければDB設定を使う
+  let webhookUrl = process.env.SLACK_WEBHOOK_URL;
   if (!webhookUrl) {
-    console.log("[Slack] SLACK_WEBHOOK_URL not configured, skipping notification");
+    try {
+      const setting = await prisma.setting.findUnique({ where: { key: "slack_webhook_url" } });
+      webhookUrl = setting?.value || "";
+    } catch {
+      webhookUrl = "";
+    }
+  }
+
+  if (!webhookUrl) {
+    console.log("[Slack] Webhook URL not configured, skipping notification");
     return;
   }
 
