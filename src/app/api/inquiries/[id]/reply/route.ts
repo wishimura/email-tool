@@ -21,6 +21,7 @@ export async function POST(
       senderName: inquiry.senderName,
       companyName: inquiry.companyName,
       inquiryType: inquiry.inquiryType,
+      messageBody: inquiry.messageBody,
       templateKey: templateKey || "normal",
     });
 
