@@ -11,12 +11,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "メールアドレスとパスワードを入力してください" }, { status: 400 });
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    let user;
+    try {
+      user = await prisma.user.findUnique({ where: { email } });
+    } catch (dbErr) {
+      console.error("[Auth] DB error:", dbErr);
+      return NextResponse.json({ error: "データベース接続エラー" }, { status: 500 });
+    }
+
     if (!user) {
       return NextResponse.json({ error: "認証に失敗しました" }, { status: 401 });
     }
 
-    const valid = await bcrypt.compare(password, user.password);
+    let valid;
+    try {
+      valid = await bcrypt.compare(password, user.password);
+    } catch (bcryptErr) {
+      console.error("[Auth] bcrypt error:", bcryptErr);
+      return NextResponse.json({ error: "認証処理エラー" }, { status: 500 });
+    }
+
     if (!valid) {
       return NextResponse.json({ error: "認証に失敗しました" }, { status: 401 });
     }
@@ -33,7 +47,7 @@ export async function POST(req: NextRequest) {
 
     return res;
   } catch (err) {
-    console.error("[Auth]", err);
+    console.error("[Auth] Unexpected error:", err);
     return NextResponse.json({ error: "サーバーエラー" }, { status: 500 });
   }
 }

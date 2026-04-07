@@ -10,8 +10,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const doLogin = async (loginEmail: string, loginPassword: string) => {
     setError("");
     setLoading(true);
 
@@ -19,7 +18,7 @@ export default function LoginPage() {
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
       });
       const data = await res.json();
 
@@ -34,6 +33,15 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await doLogin(email, password);
+  };
+
+  const handleQuickLogin = () => {
+    doLogin("admin@example.com", "admin123");
   };
 
   return (
@@ -85,6 +93,16 @@ export default function LoginPage() {
               {loading ? "ログイン中..." : "ログイン"}
             </button>
           </form>
+
+          <div className="mt-4 pt-4 border-t border-gray-200">
+            <button
+              onClick={handleQuickLogin}
+              disabled={loading}
+              className="w-full bg-gray-800 text-white py-3 rounded-xl text-base font-medium hover:bg-gray-900 active:bg-black disabled:opacity-50 transition-colors"
+            >
+              {loading ? "ログイン中..." : "クイックログイン"}
+            </button>
+          </div>
         </div>
       </div>
     </div>
